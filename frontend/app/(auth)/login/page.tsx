@@ -69,6 +69,7 @@ export default function LoginPage() {
           </button>
           {wakingServer && <p className="text-xs text-amber-300 text-center bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">⏳ Budimo cloud server (prvo pokretanje posle pauze traje ~30 sekundi)...</p>}
         </form>
+        <div className="pt-2"><a href="/demo" className="block w-full py-2.5 text-center rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold transition">Isprobaj odmah bez registracije (Demo primer)</a></div>
         <div className="text-center text-sm text-slate-400">Nemate nalog? <a href="/register" className="text-emerald-400 hover:underline">Registrujte se</a></div>
       </div>
     </div>
