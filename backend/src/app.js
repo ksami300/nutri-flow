@@ -40,10 +40,11 @@ const allowedOrigins = (env.FRONTEND_URL || "")
   .map((origin) => origin.trim())
   .filter(Boolean)
   .concat(["https://nutriflow-indol.vercel.app"]);
+const vercelPreviewOrigin = /^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.vercel\.app$/i;
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".trycloudflare.com") || origin.endsWith(".ngrok-free.dev") || origin.endsWith(".ngrok.io")) return callback(null, true);
+    if (!origin || allowedOrigins.includes(origin) || vercelPreviewOrigin.test(origin)) return callback(null, true);
     return callback(new Error("Origin nije dozvoljen."));
   },
   credentials: true,

@@ -10,11 +10,13 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("token") || localStorage.getItem("accessToken")
-        : null;
-    setIsLoggedIn(Boolean(token) || Boolean(pathname?.startsWith("/dashboard")));
+    const frame = window.requestAnimationFrame(() => {
+      const token =
+        localStorage.getItem("token") || localStorage.getItem("accessToken");
+      setIsLoggedIn(Boolean(token) || Boolean(pathname?.startsWith("/dashboard")));
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 
   const isAuthPage = pathname === "/login" || pathname === "/register";

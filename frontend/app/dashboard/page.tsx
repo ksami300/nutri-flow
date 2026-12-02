@@ -64,7 +64,7 @@ export default function DashboardPage() {
   const [gender, setGender] = useState<"male" | "female">("male");
   const [activityLevel, setActivityLevel] = useState<string>("active");
   const [goal, setGoal] = useState<"lose" | "gain" | "maintain">("maintain");
-  const [trainingDays, setTrainingDays] = useState<string>("4");
+  const [trainingDays] = useState<string>("4");
   const [dietType, setDietType] = useState<"standard" | "keto" | "vegan" | "high-protein">("high-protein");
   const [healthConditions, setHealthConditions] = useState<string[]>([]);
   const [excludedFoods, setExcludedFoods] = useState<string[]>([]);

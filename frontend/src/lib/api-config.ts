@@ -1,5 +1,10 @@
 const configuredApiUrl =
-  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
+  process.env.NEXT_PUBLIC_API_URL?.trim() ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "");
+
+if (!configuredApiUrl) {
+  throw new Error("NEXT_PUBLIC_API_URL must be configured outside development.");
+}
 
 let apiBaseUrl: string;
 

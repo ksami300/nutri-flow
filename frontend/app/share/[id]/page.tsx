@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   MealPlanService,
   type PublicMealPlanResponse,
 } from "@/services/meal-plan.service";
+
+type SharePageState = {
+  planId: string | null;
+  plan: PublicMealPlanResponse | null;
+  loading: boolean;
+  error: string;
+};
 
 const goalLabels: Record<string, string> = {
   lose: "Gubitak telesne mase",
@@ -17,39 +25,47 @@ export default function SharedMealPlanPage() {
   const params = useParams<{ id: string }>();
   const planId = params.id;
 
-  const [plan, setPlan] = useState<PublicMealPlanResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [state, setState] = useState<SharePageState>({
+    planId: null,
+    plan: null,
+    loading: true,
+    error: "",
+  });
 
   useEffect(() => {
     if (!planId) return;
 
     let active = true;
 
-    setLoading(true);
-    setError("");
-
     MealPlanService.getPublicMealPlan(planId)
       .then((result) => {
-        if (active) setPlan(result);
+        if (active) {
+          setState({ planId, plan: result, loading: false, error: "" });
+        }
       })
       .catch((err: unknown) => {
         if (!active) return;
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Plan ishrane nije dostupan ili više nije javan."
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        setState({
+          planId,
+          plan: null,
+          loading: false,
+          error:
+            err instanceof Error
+              ? err.message
+              : "Plan ishrane nije dostupan ili više nije javan.",
+        });
       });
 
     return () => {
       active = false;
     };
   }, [planId]);
+
+  const isCurrentPlan = state.planId === planId;
+  const loading = !isCurrentPlan || state.loading;
+  const plan = isCurrentPlan ? state.plan : null;
+  const error = isCurrentPlan ? state.error : "";
 
   if (loading) {
     return (
@@ -67,12 +83,12 @@ export default function SharedMealPlanPage() {
           <p className="mt-3 text-slate-400">
             {error || "Ovaj plan ne postoji ili nije javno dostupan."}
           </p>
-          <a
+          <Link
             href="/"
             className="mt-6 inline-block rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-500"
           >
             Početna stranica
-          </a>
+          </Link>
         </section>
       </main>
     );

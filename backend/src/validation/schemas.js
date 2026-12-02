@@ -12,18 +12,18 @@ const passwordRule = Joi.string()
 
 const registerSchema = Joi.object({
   name: Joi.string().trim().min(2).max(80).required(),
-  email: Joi.string().trim().email().required(),
+  email: Joi.string().trim().lowercase().email().required(),
   password: passwordRule,
   marketingConsent: Joi.boolean().optional(),
 });
 
 const loginSchema = Joi.object({
-  email: Joi.string().trim().email().required(),
+  email: Joi.string().trim().lowercase().email().required(),
   password: Joi.string().required(),
 });
 
 const forgotPasswordSchema = Joi.object({
-  email: Joi.string().trim().email().required(),
+  email: Joi.string().trim().lowercase().email().required(),
 });
 
 const resetPasswordSchema = Joi.object({
