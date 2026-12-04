@@ -1,4 +1,5 @@
 import InteractivePlanDemo from "./components/InteractivePlanDemo";
+import BackendWarmup from "./components/BackendWarmup";
 
 const socialProof = ["1,204 plans generated today", "4.9/5 rating", "Daily macros delivered"];
 
@@ -24,6 +25,7 @@ const features = [
 export default function Home() {
   return (
     <main className="bg-slate-50 text-slate-900">
+      <BackendWarmup />
       <section className="mx-auto min-h-screen max-w-7xl px-6 py-16 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div className="max-w-2xl space-y-8">
@@ -44,16 +46,16 @@ export default function Home() {
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <a
-                href="#interactive-demo"
+                href="/demo"
                 className="inline-flex w-full items-center justify-center rounded-3xl bg-slate-950 px-6 py-4 text-base font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800 sm:w-auto"
               >
-                Get My Plan ?
+                Try Free Demo (No Signup) / Isprobaj Demo bez prijave
               </a>
               <a
-                href="#example-plan"
+                href="/register"
                 className="inline-flex w-full items-center justify-center rounded-3xl border border-slate-300 bg-white px-6 py-4 text-base font-semibold text-slate-900 transition duration-200 hover:border-slate-400 sm:w-auto"
               >
-                See Example Plan
+                Create Free Account / Napravi besplatan nalog
               </a>
             </div>
 
