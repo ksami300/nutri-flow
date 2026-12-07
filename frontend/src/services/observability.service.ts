@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface QueueJobStatus {
   waiting: number;
@@ -22,7 +23,7 @@ export class ObservabilityService {
    */
   static async getQueueMetrics(): Promise<QueueJobStatus> {
     try {
-      const response = await fetch(`${this.API_BASE}/queues`, {
+      const response = await apiFetch(`${this.API_BASE}/queues`, {
         method: "GET",
         headers: this.getHeaders()
       });

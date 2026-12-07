@@ -8,13 +8,30 @@ const { startRetentionEngine, stopRetentionEngine } = require("./services/retent
 const { initializeExistingTrials } = require("./services/trialMigration");
 
 const HOST = env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+let server;
+
+process.on("unhandledRejection", (reason) => {
+  logger.error("Unhandled promise rejection:", reason);
+});
+
+process.on("uncaughtException", (error) => {
+  logger.error("Uncaught exception; shutting down for a clean restart:", error);
+  stopRetentionEngine();
+  if (!server) {
+    process.exit(1);
+    return;
+  }
+  const shutdownTimeout = setTimeout(() => process.exit(1), 10000);
+  shutdownTimeout.unref();
+  server.close(() => process.exit(1));
+});
 
 const startServer = async () => {
   try {
     await connectDB();
     await initializeExistingTrials();
 
-    const server = app.listen(env.PORT, HOST);
+    server = app.listen(env.PORT, HOST);
     await new Promise((resolve, reject) => {
       server.once("listening", resolve);
       server.once("error", reject);

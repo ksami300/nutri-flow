@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface WaterLogResponse {
   id: string;
@@ -21,7 +22,7 @@ export class WaterTrackerService {
    */
   static async logWater(amountMl: number): Promise<{ success: boolean; data?: WaterLogResponse; message?: string }> {
     try {
-      const response = await fetch(`${this.API_BASE}`, {
+      const response = await apiFetch(`${this.API_BASE}`, {
         method: "POST",
         headers: this.getHeaders(),
         body: JSON.stringify({ amountMl: Number(amountMl) })
@@ -41,7 +42,7 @@ export class WaterTrackerService {
    */
   static async getDailyLog(): Promise<WaterLogResponse[]> {
     try {
-      const response = await fetch(`${this.API_BASE}/daily`, {
+      const response = await apiFetch(`${this.API_BASE}/daily`, {
         method: "GET",
         headers: this.getHeaders()
       });

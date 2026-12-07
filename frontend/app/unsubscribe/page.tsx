@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export default function UnsubscribePage() {
   const [message, setMessage] = useState<string | null>(null);
@@ -16,7 +17,7 @@ export default function UnsubscribePage() {
     setLoading(true);
     setMessage(null);
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/unsubscribe`, {
+      const response = await apiFetch(`${API_BASE_URL}/auth/unsubscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),

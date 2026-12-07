@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -20,7 +21,7 @@ export class AiCoachService {
    */
   static async sendMessage(history: ChatMessage[]): Promise<{ success: boolean; reply?: string; message?: string }> {
     try {
-      const response = await fetch(`${this.API_BASE}/coach`, {
+      const response = await apiFetch(`${this.API_BASE}/coach`, {
         method: "POST",
         headers: this.getHeaders(),
         body: JSON.stringify({ messages: history })

@@ -2,6 +2,19 @@ const logger = require("../utils/logger");
 
 // 🛡️ SENTRY SIMULACIONI KLAUD MIDDLEWARE (Automatsko hvatanje i izolacija bagova u realnom vremenu)
 const sentryErrorHandler = (err, req, res, next) => {
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      error: "Request body exceeds the 250kb limit."
+    });
+  }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      success: false,
+      error: "Request body contains invalid JSON."
+    });
+  }
+
   const errorContext = {
     message: err.message || "Nepoznata mrežna anomalija",
     path: req.originalUrl,

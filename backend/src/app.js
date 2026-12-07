@@ -57,10 +57,10 @@ app.use(cors(corsOptions));
 app.use(cookieParser());
 
 // âœ… STRIPE WEBHOOK PRIMA SIROVE BAJTOVE PRE JSON PARSERA
-app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhook);
+app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "250kb" }), stripeWebhook);
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "250kb" }));
+app.use(express.urlencoded({ extended: false, limit: "250kb" }));
 app.use(mongoSanitize());
 
 const sanitizeObject = (value) => {

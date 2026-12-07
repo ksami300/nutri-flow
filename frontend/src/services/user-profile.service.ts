@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface UserHealthMetrics {
   weight: number;
@@ -42,7 +43,7 @@ export class UserProfileService {
       
       const payload: UserHealthMetrics = { ...metrics, bmr, tdee };
 
-      const response = await fetch(`${this.API_BASE}/metrics`, {
+      const response = await apiFetch(`${this.API_BASE}/metrics`, {
         method: "PUT",
         headers: this.getHeaders(),
         body: JSON.stringify(payload)

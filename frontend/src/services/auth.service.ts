@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface AuthResponse {
   success: boolean;
@@ -25,7 +26,7 @@ export class AuthService {
    */
   static async login(email: string, password: string): Promise<AuthResponse> {
     try {
-      const response = await fetch(`${this.API_BASE}/login`, {
+      const response = await apiFetch(`${this.API_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -55,7 +56,7 @@ export class AuthService {
     marketingConsent = false,
   ): Promise<AuthResponse> {
     try {
-      const response = await fetch(`${this.API_BASE}/register`, {
+      const response = await apiFetch(`${this.API_BASE}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, marketingConsent })
@@ -74,7 +75,7 @@ export class AuthService {
     const token = typeof window !== "undefined"
       ? localStorage.getItem("token") || ""
       : "";
-    const response = await fetch(`${this.API_BASE}/access-status`, {
+    const response = await apiFetch(`${this.API_BASE}/access-status`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 

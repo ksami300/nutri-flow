@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 import { ErrorBoundaryService } from "@/services/error-boundary.service";
 
 export default function AvatarUpload() {
@@ -30,7 +31,7 @@ export default function AvatarUpload() {
     formData.append("avatar", file);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/users/avatar`, {
+      const response = await apiFetch(`${API_BASE_URL}/users/avatar`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${localStorage.getItem("token") || ""}`

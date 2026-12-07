@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface MealPlanMetrics {
   weight: number;
@@ -69,7 +70,7 @@ export class MealPlanService {
     code?: string;
   }> {
     try {
-      const response = await fetch(`${this.API_BASE}`, {
+      const response = await apiFetch(`${this.API_BASE}`, {
         method: "POST",
         headers: this.getHeaders(),
         body: JSON.stringify(metrics)
@@ -100,7 +101,7 @@ export class MealPlanService {
    * 📥 PREUZIMANJE SVIH KORISNIČKIH PLANOVA ISHRANE IZ CENTRALNE MONGO BAZE
    */
   static async getUserMealPlans(): Promise<MealPlanResponse[]> {
-    const response = await fetch(`${this.API_BASE}`, {
+    const response = await apiFetch(`${this.API_BASE}`, {
       method: "GET",
       headers: this.getHeaders()
     });
@@ -125,7 +126,7 @@ export class MealPlanService {
     publicUrl: string;
     message?: string;
   }> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.API_BASE}/${encodeURIComponent(planId)}/share`,
       {
         method: "POST",
@@ -155,7 +156,7 @@ export class MealPlanService {
   static async getPublicMealPlan(
     planId: string
   ): Promise<PublicMealPlanResponse> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_BASE_URL}/public/share/${encodeURIComponent(planId)}`,
       {
         method: "GET",

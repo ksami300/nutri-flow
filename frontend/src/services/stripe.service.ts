@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { apiFetch } from "@/lib/api-client";
 
 export interface SubscriptionDetails {
   active: boolean;
@@ -19,7 +20,7 @@ export class StripeService {
   }
 
   static async createCheckoutSession(): Promise<string> {
-    const response = await fetch(`${this.API_BASE}/checkout`, {
+    const response = await apiFetch(`${this.API_BASE}/checkout`, {
       method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({}),
@@ -32,7 +33,7 @@ export class StripeService {
   }
 
   static async getSubscriptionStatus(): Promise<SubscriptionDetails> {
-    const response = await fetch(`${this.API_BASE}/status`, {
+    const response = await apiFetch(`${this.API_BASE}/status`, {
       method: "GET",
       headers: this.getHeaders(),
     });
@@ -47,7 +48,7 @@ export class StripeService {
   }
 
   static async createPortalSession(): Promise<string> {
-    const response = await fetch(`${API_BASE_URL}/billing/portal-session`, {
+    const response = await apiFetch(`${API_BASE_URL}/billing/portal-session`, {
       method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({}),

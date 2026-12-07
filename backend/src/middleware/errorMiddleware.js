@@ -5,11 +5,22 @@ const notFound = (req, res, next) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const statusCode = err.type === "entity.too.large"
+    ? 413
+    : err.type === "entity.parse.failed"
+      ? 400
+      : res.statusCode === 200
+        ? 500
+        : res.statusCode;
+  const message = err.type === "entity.too.large"
+    ? "Request body exceeds the 250kb limit."
+    : err.type === "entity.parse.failed"
+      ? "Request body contains invalid JSON."
+      : err.message || "Server error";
 
   res.status(statusCode).json({
     success: false,
-    error: err.message || "Server error",
+    error: message,
     stack: process.env.NODE_ENV === "production" ? null : err.stack,
   });
 };
