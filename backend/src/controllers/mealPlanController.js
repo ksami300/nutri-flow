@@ -204,7 +204,7 @@ exports.createMealPlan = async (req, res) => {
     }
   } catch (err) {
     logger.error("Create plan error:", err);
-    res.status(500).json({ success: false, error: "Server error" });
+    res.status(500).json({ success: false, error: "Unable to create meal plan." });
   }
 };
 
@@ -214,7 +214,8 @@ exports.getMealPlans = async (req, res) => {
     const plans = await MealPlan.find({ user: req.user.id }).sort({ createdAt: -1 });
     return res.status(200).json({ success: true, data: plans });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    logger.error("Get meal plans error:", err);
+    res.status(500).json({ success: false, error: "Unable to retrieve meal plans." });
   }
 };
 
@@ -222,11 +223,12 @@ exports.getMealPlans = async (req, res) => {
 exports.getGroceryList = async (req, res) => {
   try {
     const plan = await MealPlan.findOne({ _id: req.params.id, user: req.user.id });
-    if (!plan) return res.status(404).json({ success: false, message: "Plan nije pronadjen" });
+    if (!plan) return res.status(404).json({ success: false, error: "Plan nije pronađen." });
     const groceries = generateGroceryList(plan);
     return res.status(200).json({ success: true, groceries });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    logger.error("Get grocery list error:", err);
+    res.status(500).json({ success: false, error: "Unable to retrieve grocery list." });
   }
 };
 
@@ -238,7 +240,7 @@ exports.shareMealPlan = async (req, res) => {
     if (typeof planId !== "string" || !/^[a-f\d]{24}$/i.test(planId)) {
       return res.status(404).json({
         success: false,
-        message: "Plan nije pronađen.",
+        error: "Plan nije pronađen.",
       });
     }
 
@@ -250,7 +252,7 @@ exports.shareMealPlan = async (req, res) => {
     if (!plan) {
       return res.status(404).json({
         success: false,
-        message: "Plan nije pronađen ili nemate ovlašćenje.",
+        error: "Plan nije pronađen ili nemate ovlašćenje.",
       });
     }
 
@@ -275,7 +277,7 @@ exports.shareMealPlan = async (req, res) => {
     } catch {
       return res.status(503).json({
         success: false,
-        message: "Deljenje plana trenutno nije dostupno.",
+        error: "Deljenje plana trenutno nije dostupno.",
       });
     }
 
@@ -290,11 +292,11 @@ exports.shareMealPlan = async (req, res) => {
       message: "Plan je uspešno omogućen za javno deljenje.",
     });
   } catch (err) {
-    console.error("Meal plan sharing failed:", err);
+    logger.error("Meal plan sharing failed:", err);
 
     return res.status(500).json({
       success: false,
-      message: "Došlo je do greške prilikom deljenja plana.",
+      error: "Došlo je do greške prilikom deljenja plana.",
     });
   }
 };
@@ -309,7 +311,7 @@ exports.deleteMealPlan = async (req, res) => {
     if (!result) {
       return res.status(404).json({
         success: false,
-        message: "Plan nije pronadjen ili nemate ovlascenje",
+        error: "Plan nije pronađen ili nemate ovlašćenje.",
       });
     }
     return res.status(200).json({
@@ -317,6 +319,7 @@ exports.deleteMealPlan = async (req, res) => {
       message: "Plan uspesno obrisan sa platforme!",
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    logger.error("Delete meal plan error:", err);
+    res.status(500).json({ success: false, error: "Unable to delete meal plan." });
   }
 };

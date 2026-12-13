@@ -1,12 +1,13 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AuthService } from "@/services/auth.service";
 import { API_BASE_URL } from "@/lib/api-config";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState<boolean>(false);
+  const isSubmitting = useRef(false);
   const [wakingServer, setWakingServer] = useState<boolean>(false);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -27,26 +28,33 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting.current) return;
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      alert("❌ Sva polja su obavezna.");
+      return;
+    }
+
+    isSubmitting.current = true;
     setLoading(true);
     setWakingServer(false);
     const wakeTimer = setTimeout(() => setWakingServer(true), 3000);
 
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password) {
+    try {
+      try { localStorage.setItem("nf_last_email", cleanEmail); } catch {}
+
+      const result = await AuthService.login(cleanEmail, password);
+      if (result.success) {
+        window.location.href = "/dashboard";
+      } else {
+        alert(`❌ Greška: ${result.message}`);
+      }
+    } catch (error) {
+      alert(`❌ Greška: ${error instanceof Error ? error.message : "Prijava nije uspela."}`);
+    } finally {
       clearTimeout(wakeTimer);
-      alert("❌ Sva polja su obavezna.");
-      setLoading(false);
-      return;
-    }
-
-    try { localStorage.setItem("nf_last_email", cleanEmail); } catch {}
-
-    const result = await AuthService.login(cleanEmail, password);
-    clearTimeout(wakeTimer);
-    if (result.success) {
-      window.location.href = "/dashboard";
-    } else {
-      alert(`❌ Greška: ${result.message}`);
+      isSubmitting.current = false;
       setLoading(false);
       setWakingServer(false);
     }

@@ -7,7 +7,7 @@ exports.getPublicMealPlan = async (req, res) => {
     if (typeof planId !== "string" || !/^[a-f\d]{24}$/i.test(planId)) {
       return res.status(404).json({
         success: false,
-        message: "Javni plan nije pronađen ili je uklonjen.",
+        error: "Javni plan nije pronađen ili je uklonjen.",
       });
     }
 
@@ -19,7 +19,7 @@ exports.getPublicMealPlan = async (req, res) => {
     if (!plan) {
       return res.status(404).json({
         success: false,
-        message: "Javni plan nije pronađen ili je uklonjen.",
+        error: "Javni plan nije pronađen ili je uklonjen.",
       });
     }
 
@@ -44,7 +44,7 @@ exports.getPublicMealPlan = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Došlo je do greške prilikom učitavanja javnog plana.",
+      error: "Došlo je do greške prilikom učitavanja javnog plana.",
     });
   }
 };

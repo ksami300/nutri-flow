@@ -6,7 +6,8 @@ const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: {
-    message: "Too many requests from this IP, please try again later.",
+    success: false,
+    error: "Too many requests from this IP, please try again later.",
   },
 });
 
@@ -16,7 +17,8 @@ const authLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: {
-    message: "Too many authentication attempts, please try again after 15 minutes.",
+    success: false,
+    error: "Too many authentication attempts, please try again after 15 minutes.",
   },
 });
 

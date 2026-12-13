@@ -13,10 +13,10 @@ jobs:
       - name: 📂 Preuzimanje koda sa repozitorijuma
         uses: actions/checkout@v4
 
-      - name: 🟢 Konfiguracija Node.js 22 razvojnog okruženja
+      - name: 🟢 Konfiguracija Node.js 24 razvojnog okruženja
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: 🛠️ Provera i instalacija Express Backend paketa
         run: |

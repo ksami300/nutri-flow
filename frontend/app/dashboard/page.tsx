@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import {
@@ -46,6 +46,7 @@ export default function DashboardPage() {
   const [lang, setLang] = useState<"SR" | "EN">("SR");
   const [unitSystem, setUnitSystem] = useState<"METRIC" | "IMPERIAL">("METRIC");
   const [loading, setLoading] = useState<boolean>(false);
+  const isGeneratingPlan = useRef(false);
   const [plans, setPlans] = useState<MealPlanResponse[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [accessExpired, setAccessExpired] = useState<boolean>(false);
@@ -114,6 +115,8 @@ export default function DashboardPage() {
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isGeneratingPlan.current) return;
+    isGeneratingPlan.current = true;
     setLoading(true);
     setError(null);
     setAccessExpired(false);
@@ -124,15 +127,21 @@ export default function DashboardPage() {
       trainingDays: Number(trainingDays),
       preferences: { dietType, excludedFoods, healthConditions, customNote, market: lang },
     } as unknown as MealPlanMetrics;
-    const result = await MealPlanService.generateMealPlan(payload);
-    if (result.success && result.data) {
-      setPlans((prev) => [result.data!, ...prev]);
-      toast.success(lang === "SR" ? "Odlično! Tvoj personalizovani plan je spreman." : "Awesome! Your meal plan is ready.");
-    } else {
-      setError(result.message || "Plan ishrane nije mogao biti napravljen.");
-      setAccessExpired(result.code === "FREE_ACCESS_EXPIRED");
+    try {
+      const result = await MealPlanService.generateMealPlan(payload);
+      if (result.success && result.data) {
+        setPlans((prev) => [result.data!, ...prev]);
+        toast.success(lang === "SR" ? "Odlično! Tvoj personalizovani plan je spreman." : "Awesome! Your meal plan is ready.");
+      } else {
+        setError(result.message || "Plan ishrane nije mogao biti napravljen.");
+        setAccessExpired(result.code === "FREE_ACCESS_EXPIRED");
+      }
+    } catch (generationError) {
+      setError(generationError instanceof Error ? generationError.message : "Plan ishrane nije mogao biti napravljen.");
+    } finally {
+      isGeneratingPlan.current = false;
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleShare = async (planId: string) => {

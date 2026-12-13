@@ -9,7 +9,7 @@ router.post("/", async (req, res, next) => {
   try {
     const amountMl = Number(req.body.amountMl);
     if (!Number.isFinite(amountMl) || amountMl <= 0 || amountMl > 5000) {
-      return res.status(400).json({ success: false, message: "Unesite ispravnu količinu vode (1-5000 ml)." });
+      return res.status(400).json({ success: false, error: "Unesite ispravnu količinu vode (1-5000 ml)." });
     }
     const log = await WaterLog.create({ user: req.user._id, amountMl });
     return res.status(201).json({

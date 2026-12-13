@@ -184,7 +184,7 @@ exports.profile = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({ success: false, error: "User not found" });
     }
 
     return res.status(200).json({ success: true, data: { user: createUserPayload(user) } });
@@ -284,7 +284,7 @@ exports.resetPassword = async (req, res) => {
     }).select("+refreshToken");
 
     if (!user) {
-      return res.status(400).json({ message: "Invalid or expired token" });
+      return res.status(400).json({ success: false, error: "Invalid or expired token" });
     }
 
     user.password = await bcrypt.hash(password, 12);

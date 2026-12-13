@@ -1,12 +1,13 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AuthService } from "@/services/auth.service";
 import { API_BASE_URL } from "@/lib/api-config";
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState<boolean>(false);
+  const isSubmitting = useRef(false);
   const [wakingServer, setWakingServer] = useState<boolean>(false);
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -19,32 +20,38 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting.current) return;
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!name.trim() || !cleanEmail || !password) {
+      alert("❌ Sva polja su obavezna za registraciju naloga.");
+      return;
+    }
+
+    isSubmitting.current = true;
     setLoading(true);
     setWakingServer(false);
     const wakeTimer = setTimeout(() => setWakingServer(true), 3000);
 
-    const cleanEmail = email.trim().toLowerCase();
-    if (!name.trim() || !cleanEmail || !password) {
-      clearTimeout(wakeTimer);
-      alert("❌ Sva polja su obavezna za registraciju naloga.");
-      setLoading(false);
-      return;
-    }
+    try {
+      try { localStorage.setItem("nf_last_email", cleanEmail); } catch {}
 
-    try { localStorage.setItem("nf_last_email", cleanEmail); } catch {}
-
-    const result = await AuthService.register(name.trim(), cleanEmail, password, marketingConsent);
-    if (result.success) {
-      const loginRes = await AuthService.login(cleanEmail, password);
-      clearTimeout(wakeTimer);
-      if (loginRes.success) {
-        window.location.href = "/dashboard";
-        return;
+      const result = await AuthService.register(name.trim(), cleanEmail, password, marketingConsent);
+      if (result.success) {
+        const loginRes = await AuthService.login(cleanEmail, password);
+        if (loginRes.success) {
+          window.location.href = "/dashboard";
+          return;
+        }
+        window.location.href = `/login?email=${encodeURIComponent(cleanEmail)}`;
+      } else {
+        alert(`❌ Greška: ${result.message}`);
       }
-      window.location.href = `/login?email=${encodeURIComponent(cleanEmail)}`;
-    } else {
+    } catch (error) {
+      alert(`❌ Greška: ${error instanceof Error ? error.message : "Registracija nije uspela."}`);
+    } finally {
       clearTimeout(wakeTimer);
-      alert(`❌ Greška: ${result.message}`);
+      isSubmitting.current = false;
       setLoading(false);
       setWakingServer(false);
     }

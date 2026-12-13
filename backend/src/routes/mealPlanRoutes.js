@@ -2,6 +2,7 @@ const router = require("express").Router();
 const authMiddleware = require("../middleware/authMiddleware");
 const requireActiveAccess = require("../middleware/requireActiveAccess");
 const validateRequest = require("../middleware/validateRequest");
+const validateObjectId = require("../middleware/validateObjectId");
 const { mealPlanSchema } = require("../validation/schemas");
 const {
   createMealPlan,
@@ -12,6 +13,7 @@ const {
 } = require("../controllers/mealPlanController");
 
 router.use(authMiddleware, requireActiveAccess);
+router.param("id", validateObjectId("meal plan"));
 
 router
   .route("/")

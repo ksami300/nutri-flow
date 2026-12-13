@@ -20,7 +20,7 @@ exports.createBillingPortalSession = async (req, res) => {
     if (!env.STRIPE_SECRET_KEY) {
       return res.status(503).json({
         success: false,
-        message: "Stripe billing is not configured.",
+        error: "Stripe billing is not configured.",
       });
     }
 
@@ -30,14 +30,14 @@ exports.createBillingPortalSession = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "Korisnik nije pronađen u sistemu.",
+        error: "Korisnik nije pronađen u sistemu.",
       });
     }
 
     if (!user.stripeCustomerId) {
       return res.status(400).json({
         success: false,
-        message: "Nema platne istorije. Prvo aktivirajte Premium preko Stripe Checkout-a.",
+        error: "Nema platne istorije. Prvo aktivirajte Premium preko Stripe Checkout-a.",
       });
     }
 
@@ -55,7 +55,7 @@ exports.createBillingPortalSession = async (req, res) => {
     logger.error("Billing portal session creation failed:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to create billing portal session.",
+      error: "Unable to create billing portal session.",
     });
   }
 };
